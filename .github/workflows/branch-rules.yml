@@ -1,0 +1,23 @@
+name: Branch rules
+
+on:
+  pull_request:
+    branches: [develop, main]
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check source and target branches
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+        run: |
+          if [ "$BASE" = main ]; then
+            [ "$HEAD" = develop ] || { echo "Only develop can be merged into main."; exit 1; }
+          else
+            echo "$HEAD" | grep -Eq '^[0-9]+-[a-z0-9._-]+$' || { echo "Name the branch after its issue: 12-short-title."; exit 1; }
+          fi
